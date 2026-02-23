@@ -1,0 +1,32 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: manager-role
+rules:
+- apiGroups:
+  - addons.fdsa.in
+  resources:
+  - persistentvolumeclaimlimiteds
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - addons.fdsa.in
+  resources:
+  - persistentvolumeclaimlimiteds/finalizers
+  verbs:
+  - update
+- apiGroups:
+  - addons.fdsa.in
+  resources:
+  - persistentvolumeclaimlimiteds/status
+  verbs:
+  - get
+  - patch
+  - update
