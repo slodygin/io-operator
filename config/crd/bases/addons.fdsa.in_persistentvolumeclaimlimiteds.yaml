@@ -42,10 +42,25 @@ spec:
           spec:
             description: spec defines the desired state of PersistentVolumeClaimLimited
             properties:
-              foo:
-                description: foo is an example field of PersistentVolumeClaimLimited.
-                  Edit persistentvolumeclaimlimited_types.go to remove/update
+              speedLimit:
+                description: |-
+                  speedLimit caps the throughput the claim can sustain, expressed as an
+                  amount of data per second such as "1Mis" or "100Kis".
+                pattern: ^[0-9]+(Ki|Mi|Gi|Ti)s$
                 type: string
+              storage:
+                anyOf:
+                - type: integer
+                - type: string
+                description: |-
+                  storage is the amount of data the claim provides. It uses the same binary
+                  (IEC) suffixes as any Kubernetes quantity, so "3Gi", "512Mi" and "1Ti" are
+                  all valid.
+                pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                x-kubernetes-int-or-string: true
+            required:
+            - speedLimit
+            - storage
             type: object
           status:
             description: status defines the observed state of PersistentVolumeClaimLimited

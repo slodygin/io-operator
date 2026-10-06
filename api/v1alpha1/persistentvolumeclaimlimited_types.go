@@ -17,6 +17,7 @@ limitations under the License.
 package v1alpha1
 
 import (
+	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
@@ -26,14 +27,20 @@ import (
 // PersistentVolumeClaimLimitedSpec defines the desired state of PersistentVolumeClaimLimited
 
 type PersistentVolumeClaimLimitedSpec struct {
-	// INSERT ADDITIONAL SPEC FIELDS - desired state of cluster
 	// Important: Run "make" to regenerate code after modifying this file
 	// The following markers will use OpenAPI v3 schema to validate the value
 	// More info: https://book.kubebuilder.io/reference/markers/crd-validation.html
 
-	// foo is an example field of PersistentVolumeClaimLimited. Edit persistentvolumeclaimlimited_types.go to remove/update
-	// +optional
-	Foo *string `json:"foo,omitempty"`
+	// storage is the amount of data the claim provides. It uses the same binary
+	// (IEC) suffixes as any Kubernetes quantity, so "3Gi", "512Mi" and "1Ti" are
+	// all valid.
+	// +required
+	Storage resource.Quantity `json:"storage"`
+
+	// speedLimit caps the throughput the claim can sustain, expressed as an
+	// amount of data per second such as "1Mis" or "100Kis".
+	// +required
+	SpeedLimit SpeedLimit `json:"speedLimit"`
 }
 
 // PersistentVolumeClaimLimitedStatus defines the observed state of PersistentVolumeClaimLimited.
@@ -61,6 +68,7 @@ type PersistentVolumeClaimLimitedStatus struct {
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
+// +kubebuilder:resource:shortName=pvcl
 
 // PersistentVolumeClaimLimited is the Schema for the persistentvolumeclaimlimiteds API
 type PersistentVolumeClaimLimited struct {
