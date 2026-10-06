@@ -1,0 +1,40 @@
+# A sample consumer of the PersistentVolumeClaimLimited above.
+#
+# The operator names the claim it generates after the custom resource, so the
+# claimName here has to match metadata.name of the PersistentVolumeClaimLimited
+# ("persistentvolumeclaimlimited-sample"). Change both together.
+#
+# This pod is what makes the storage class provision the volume: the default
+# class in a kind cluster uses WaitForFirstConsumer, so the claim stays Pending
+# until a pod schedules and mounts it.
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    app.kubernetes.io/name: io-controller
+    app.kubernetes.io/managed-by: kustomize
+  name: persistentvolumeclaimlimited-sample-consumer
+spec:
+  # The claim is ReadWriteOnce, so only one node may mount it at a time. Leave
+  # nodeName unset to let the scheduler pick.
+  containers:
+  - name: consumer
+    image: busybox:1.36
+    command:
+    - sh
+    - -c
+    - while true; do date -u +%FT%TZ; sync; sleep 30; done
+    resources:
+      requests:
+        cpu: 10m
+        memory: 16Mi
+      limits:
+        cpu: 100m
+        memory: 64Mi
+    volumeMounts:
+    - name: data
+      mountPath: /data
+  volumes:
+  - name: data
+    persistentVolumeClaim:
+      claimName: persistentvolumeclaimlimited-sample
