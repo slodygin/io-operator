@@ -25,4 +25,9 @@ resources:
 - persistentvolumeclaimlimited_admin_role.yaml
 - persistentvolumeclaimlimited_editor_role.yaml
 - persistentvolumeclaimlimited_viewer_role.yaml
+# Read-only access for the node-local throttle agent, which enforces
+# PersistentVolumeClaimLimited throughput limits. Hand written because it
+# belongs to the agent rather than to the manager role above.
+- throttle_agent_role.yaml
+- throttle_agent_role_binding.yaml
 

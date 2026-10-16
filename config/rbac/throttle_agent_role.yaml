@@ -1,0 +1,49 @@
+# Read-only access for the throttle agent on every node.
+#
+# Hand written rather than generated: controller-gen emits a single role per
+# roleName, and this role belongs to the node agent, not to the controller
+# manager's manager-role in config/rbac/role.yaml. The verbs mirror the
+# +kubebuilder:rbac markers in internal/agent.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: throttle-agent-role
+  labels:
+    app.kubernetes.io/name: io-controller
+    app.kubernetes.io/managed-by: kustomize
+rules:
+# Pods are watched to find which ones mount a throttled claim.
+- apiGroups:
+  - ""
+  resources:
+  - pods
+  verbs:
+  - get
+  - list
+  - watch
+# Claims are read to find the PersistentVolumeClaimLimited that owns them.
+- apiGroups:
+  - ""
+  resources:
+  - persistentvolumeclaims
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - addons.fdsa.in
+  resources:
+  - persistentvolumeclaimlimiteds
+  verbs:
+  - get
+  - list
+  - watch
+# Events report a limit being applied or lifted, and are append-only, so the
+# agent is not granted update or delete on anything.
+- apiGroups:
+  - ""
+  resources:
+  - events
+  verbs:
+  - create
+  - patch

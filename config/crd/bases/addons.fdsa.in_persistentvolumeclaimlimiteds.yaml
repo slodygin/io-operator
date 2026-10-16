@@ -46,7 +46,7 @@ spec:
                 description: |-
                   speedLimit caps the throughput the claim can sustain, expressed as an
                   amount of data per second such as "1Mis" or "100Kis".
-                pattern: ^[0-9]+(Ki|Mi|Gi|Ti)s$
+                pattern: ^[1-9][0-9]*(Ki|Mi|Gi|Ti)s$
                 type: string
               storage:
                 anyOf:

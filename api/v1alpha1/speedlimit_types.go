@@ -31,7 +31,7 @@ import (
 // The expression deliberately has no capturing groups, so it can be embedded
 // directly in the generated CRD and compared against the pattern the API server
 // reports back.
-const SpeedLimitPattern = `^[0-9]+(Ki|Mi|Gi|Ti)s$`
+const SpeedLimitPattern = `^[1-9][0-9]*(Ki|Mi|Gi|Ti)s$`
 
 // speedLimitRegexp is the compiled form of SpeedLimitPattern. It is the single
 // definition of a well formed speed limit: validation, the CRD schema and the
@@ -56,9 +56,13 @@ var speedLimitUnits = map[string]int64{
 // present. Decimal multiples such as "MB/s" are intentionally rejected: storage
 // and bandwidth are almost always provisioned in powers of two, and a limit that
 // reads as a decimal multiple is a common source of off-by-a-factor-of-ten
-// surprises. An amount of "0" is accepted and means no throughput is granted.
+// surprises.
 //
-// +kubebuilder:validation:Pattern=`^[0-9]+(Ki|Mi|Gi|Ti)s$`
+// The amount must be positive. A limit of zero is not expressible: applying it
+// through the block I/O throttle (io.max) would block writes indefinitely and
+// hang every workload behind the claim, so it is rejected at admission instead.
+//
+// +kubebuilder:validation:Pattern=`^[1-9][0-9]*(Ki|Mi|Gi|Ti)s$`
 type SpeedLimit string
 
 // BytesPerSecond returns the limit as a plain byte count per second. It returns

@@ -35,8 +35,8 @@ func TestSpeedLimitPattern(t *testing.T) {
 		{name: "mebibytes per second", limit: "1Mis", valid: true},
 		{name: "gibibytes per second", limit: "3Gis", valid: true},
 		{name: "tebibytes per second", limit: "1Tis", valid: true},
-		{name: "zero amount means no throughput", limit: "0Mis", valid: true},
-		{name: "leading zeros", limit: "007Mis", valid: true},
+		{name: "zero means no throughput", limit: "0Mis", valid: false},
+		{name: "leading zeros", limit: "007Mis", valid: false},
 
 		{name: "missing unit", limit: "3", valid: false},
 		{name: "missing trailing s", limit: "3Mi", valid: false},
@@ -72,8 +72,8 @@ func TestSpeedLimitBytesPerSecond(t *testing.T) {
 		{name: "mebibytes per second", limit: "1Mis", want: 1 << 20},
 		{name: "gibibytes per second", limit: "3Gis", want: 3 << 30},
 		{name: "tebibytes per second", limit: "1Tis", want: 1 << 40},
-		{name: "leading zeros", limit: "007Mis", want: 7 << 20},
-		{name: "zero", limit: "0Mis", want: 0},
+		{name: "leading zeros", limit: "007Mis", wantErr: true},
+		{name: "zero amount would hang writers", limit: "0Mis", wantErr: true},
 
 		{name: "unknown unit", limit: "3MBs", wantErr: true},
 		{name: "bare amount without a unit", limit: "3s", wantErr: true},
